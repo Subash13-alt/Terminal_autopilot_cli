@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Terminal AutoPilot Pro · AI Operating System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg0:#050810;
+  --bg1:#080c1a;
+  --bg2:#0d1117;
+  --bg3:#111827;
+  --surf:#141d2e;
+  --surf2:#1a2540;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --g:#00FF88;
+  --g2:rgba(0,255,136,0.12);
+  --g3:rgba(0,255,136,0.06);
+  --b:#58A6FF;
+  --b2:rgba(88,166,255,0.12);
+  --p:#A855F7;
+  --p2:rgba(168,85,247,0.12);
+  --y:#F59E0B;
+  --r:#EF4444;
+  --r2:rgba(239,68,68,0.12);
+  --txt:#e2e8f0;
+  --txt2:#64748b;
+  --txt3:#334155;
+  --radius:10px;
+  --radius2:14px;
+  --t:0.2s ease;
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Fira Code',monospace;
+}
+[data-theme="light"]{
+  --bg0:#eef2ff;--bg1:#f0f4ff;--bg2:#f8faff;--bg3:#fff;
+  --surf:#fff;--surf2:#f0f4ff;
+  --border:rgba(0,0,0,0.07);--border2:rgba(0,0,0,0.12);
+  --txt:#0f172a;--txt2:#64748b;--txt3:#94a3b8;
+}
+
+html,body{height:100%;background:var(--bg0);color:var(--txt);font-family:var(--font);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+
+/* ─── GRID OVERLAY ─── */
+#grid-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,255,136,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,255,136,0.025) 1px,transparent 1px);
+  background-size:48px 48px;
+  opacity:1;
+}
+[data-theme="light"] #grid-overlay{opacity:0.4}
+
+/* ─── PARTICLES ─── */
+#particles{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.5}
+
+/* ─── APP SHELL ─── */
+#app{
+  position:relative;z-index:1;
+  display:grid;
+  grid-template-rows:52px 1fr;
+  grid-template-columns:240px 1fr 300px;
+  height:100vh;
+  overflow:hidden;
+}
+
+/* ─── NAVBAR ─── */
+nav{
+  grid-column:1/-1;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;
+  border-bottom:1px solid var(--border);
+  background:rgba(5,8,16,0.9);
+  backdrop-filter:blur(20px);
+  z-index:100;
+}
+[data-theme="light"] nav{background:rgba(240,244,255,0.95)}
+
+.nav-left{display:flex;align-items:center;gap:14px}
+.logo-box{
+  width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,var(--g),var(--b));
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.logo-box svg{display:block}
+.logo-name{font-size:14px;font-weight:700;letter-spacing:-0.3px;color:var(--txt)}
+.logo-sub{font-size:10px;color:var(--txt2);font-weight:400}
+.nav-sep{width:1px;height:20px;background:var(--border2);margin:0 2px}
+
+/* Backend status strip */
+.be-strip{display:flex;align-items:center;gap:10px}
+.be-item{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);color:var(--txt2)}
+.be-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.be-dot.ok{background:var(--g);box-shadow:0 0 6px var(--g)}
+.be-dot.warn{background:var(--y);box-shadow:0 0 6px var(--y)}
+.be-dot.err{background:var(--r);box-shadow:0 0 6px var(--r)}
+.be-dot.pulse{animation:be-pulse 1.5s ease-in-out infinite}
+@keyframes be-pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.nav-right{display:flex;align-items:center;gap:6px}
+.sys-badge{
+  display:flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:99px;
+  border:1px solid rgba(0,255,136,0.2);
+  background:rgba(0,255,136,0.05);
+  font-size:10px;font-weight:600;color:var(--g);
+  letter-spacing:0.04em;text-transform:uppercase;
+}
+.sys-badge .dot{width:5px;height:5px;border-radius:50%;background:var(--g);animation:be-pulse 2s ease-in-out infinite}
+.icon-btn{
+  width:30px;height:30px;border-radius:7px;
+  background:transparent;border:1px solid transparent;
+  color:var(--txt2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all var(--t);font-size:14px;
+}
+.icon-btn:hover{background:var(--surf2);border-color:var(--border2);color:var(--txt)}
+
+/* ─── SIDEBAR ─── */
+#sidebar{
+  grid-column:1/2;grid-row:2/3;
+  border-right:1px solid var(--border);
+  background:var(--bg1);
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.side-section{padding:14px 12px 10px}
+.side-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--txt3);margin-bottom:8px;padding:0 4px}
+
+/* Command input in sidebar */
+.cmd-area{padding:10px 12px;border-bottom:1px solid var(--border)}
+.cmd-input-wrap{position:relative}
+.cmd-input-wrap input{
+  width:100%;padding:8px 10px 8px 28px;
+  border-radius:8px;border:1px solid var(--border2);
+  background:var(--bg2);color:var(--txt);
+  font-size:12px;font-family:var(--font);outline:none;
+  transition:border var(--t),box-shadow var(--t);
+}
+.cmd-input-wrap input:focus{border-color:var(--g);box-shadow:0 0 0 2px rgba(0,255,136,0.12)}
+.cmd-input-wrap input::placeholder{color:var(--txt3)}
+.cmd-prefix{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--g);font-family:var(--mono);font-size:11px;font-weight:600;pointer-events:none}
+.run-btn{
+  width:100%;margin-top:6px;padding:8px;border-radius:8px;
+  border:none;background:var(--g);color:#050810;
+  font-weight:700;font-size:12px;font-family:var(--font);
+  cursor:pointer;transition:opacity var(--t),box-shadow var(--t);
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  letter-spacing:0.02em;
+}
+.run-btn:hover:not(:disabled){opacity:0.88;box-shadow:0 4px 20px rgba(0,255,136,0.35)}
+.run-btn:disabled{opacity:0.4;cursor:not-allowed}
+.run-btn svg{flex-shrink:0}
+.cancel-btn{
+  width:100%;margin-top:4px;padding:7px;border-radius:8px;
+  border:1px solid rgba(239,68,68,0.3);background:transparent;
+  color:var(--r);font-size:12px;font-family:var(--font);font-weight:500;
+  cursor:pointer;display:none;transition:all var(--t);
+}
+.cancel-btn:hover{background:var(--r2)}
+
+/* History list */
+.hist-item{
+  padding:7px 10px;border-radius:7px;
+  border:1px solid transparent;cursor:pointer;
+  transition:all var(--t);margin-bottom:2px;
+  color:var(--txt2);font-size:11px;
+  display:flex;align-items:center;gap:6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.hist-item:hover{background:var(--surf2);border-color:var(--border2);color:var(--txt)}
+.hist-item .hist-dot{width:5px;height:5px;border-radius:50%;background:var(--g);flex-shrink:0}
+.hist-item span{overflow:hidden;text-overflow:ellipsis}
+
+/* Agent mini-list in sidebar */
+.agent-mini{padding:0 12px 14px}
+.am-row{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:7px;
+  background:var(--bg2);border:1px solid var(--border);
+  margin-bottom:4px;transition:border-color var(--t);
+}
+.am-row.active-agent{border-color:var(--g);background:rgba(0,255,136,0.04)}
+.am-icon{font-size:14px;flex-shrink:0}
+.am-info{flex:1;overflow:hidden}
+.am-name{font-size:11px;font-weight:600;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-task{font-size:10px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.am-state{font-size:9px;font-weight:700;padding:2px 6px;border-radius:99px;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0}
+.am-state.idle{color:var(--txt3);background:var(--bg3);border:1px solid var(--border)}
+.am-state.thinking{color:var(--b);background:var(--b2);border:1px solid rgba(88,166,255,0.2);animation:state-pulse 1s ease-in-out infinite}
+.am-state.working{color:var(--g);background:var(--g2);border:1px solid rgba(0,255,136,0.2);animation:state-pulse 0.8s ease-in-out infinite}
+.am-state.waiting{color:var(--y);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)}
+.am-state.completed{color:var(--p);background:var(--p2);border:1px solid rgba(168,85,247,0.2)}
+.am-state.failed{color:var(--r);background:var(--r2);border:1px solid rgba(239,68,68,0.2)}
+@keyframes state-pulse{0%,100%{opacity:1}50%{opacity:0.6}}
+
+/* ─── MAIN AREA ─── */
+#main{
+  grid-column:2/3;grid-row:2/3;
+  display:flex;flex-direction:column;
+  overflow:hidden;background:var(--bg0);
+}
+
+/* Flow canvas */
+#flow-canvas{
+  height:160px;flex-shrink:0;
+  border-bottom:1px solid var(--border);
+  position:relative;overflow:hidden;
+  background:var(--bg1);
+}
+#flow-canvas canvas{position:absolute;inset:0;width:100%;height:100%}
+.flow-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  gap:0;pointer-events:none;
+}
+.flow-node{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  position:relative;z-index:2;padding:0 8px;
+}
+.flow-node-box{
+  padding:6px 12px;border-radius:8px;
+  border:1px solid var(--border2);
+  background:var(--surf);
+  font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;
+  color:var(--txt2);transition:all 0.4s ease;white-space:nowrap;
+  position:relative;overflow:hidden;
+}
+.flow-node-box::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent,rgba(255,255,255,0.03));
+}
+.flow-node-box.active{
+  border-color:var(--g);color:var(--g);background:rgba(0,255,136,0.08);
+  box-shadow:0 0 20px rgba(0,255,136,0.2),0 0 40px rgba(0,255,136,0.1);
+}
+.flow-node-box.done{border-color:var(--p);color:var(--p);background:var(--p2)}
+.flow-node-box.waiting{border-color:var(--y);color:var(--y);background:rgba(245,158,11,0.08)}
+.flow-node-label{font-size:9px;color:var(--txt3);letter-spacing:0.06em;text-transform:uppercase}
+.flow-arrow{
+  width:30px;height:2px;background:var(--border2);position:relative;align-self:center;flex-shrink:0;
+  margin:0 -4px;top:-8px;
+}
+.flow-arrow::after{
+  content:'';position:absolute;right:-5px;top:-4px;
+  border:5px solid transparent;border-left-color:var(--border2);
+}
+.flow-arrow.active{background:var(--g)}
+.flow-arrow.active::after{border-left-color:var(--g)}
+
+/* Terminal hero */
+#terminal-wrap{
+  flex:1;overflow:hidden;display:flex;flex-direction:column;
+}
+.terminal-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;border-bottom:1px solid var(--border);
+  background:var(--bg1);flex-shrink:0;
+}
+.terminal-bar-left{display:flex;align-items:center;gap:8px}
+.term-dots{display:flex;gap:5px}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-dot:nth-child(1){background:#EF4444}
+.term-dot:nth-child(2){background:#F59E0B}
+.term-dot:nth-child(3){background:#22C55E}
+.terminal-title{font-size:11px;color:var(--txt2);font-family:var(--mono)}
+.terminal-meta{font-size:10px;color:var(--txt3);font-family:var(--mono);display:flex;gap:12px}
+#terminal-body{
+  flex:1;overflow-y:auto;
+  padding:14px 16px;
+  font-family:var(--mono);font-size:12px;line-height:1.8;
+  background:var(--bg0);
+  color:#c9d1d9;
+}
+.t-idle{color:var(--txt3);font-style:italic}
+.t-block{margin-bottom:10px;border-left:2px solid var(--border2);padding-left:10px}
+.t-block.success{border-left-color:var(--g)}
+.t-block.running{border-left-color:var(--b)}
+.t-block.error{border-left-color:var(--r)}
+.t-time{color:var(--txt3);font-size:10px}
+.t-cmd{color:#e2e8f0;margin:1px 0}
+.t-cmd::before{content:'$ ';color:var(--g)}
+.t-status{font-size:10px;margin-top:2px}
+.t-status.success{color:var(--g)}
+.t-status.running{color:var(--b)}
+.t-status.error{color:var(--r)}
+.t-dur{color:var(--txt3);font-size:10px}
+.t-cursor{display:inline-block;width:8px;height:13px;background:var(--g);vertical-align:text-bottom;animation:blink 1s step-end infinite;margin-left:2px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Thought stream (bottom of terminal area) */
+#thought-bar{
+  height:84px;flex-shrink:0;
+  border-top:1px solid var(--border);
+  background:var(--bg1);overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.thought-header{
+  padding:6px 14px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.thought-header span{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;color:var(--txt3)}
+.thought-pulse{display:flex;gap:3px;align-items:center}
+.thought-pulse span{width:3px;height:10px;border-radius:2px;background:var(--g);animation:bar-pulse 1.2s ease-in-out infinite}
+.thought-pulse span:nth-child(2){animation-delay:0.15s;height:16px}
+.thought-pulse span:nth-child(3){animation-delay:0.3s;height:8px}
+.thought-pulse span:nth-child(4){animation-delay:0.45s;height:14px}
+@keyframes bar-pulse{0%,100%{opacity:0.4;transform:scaleY(0.7)}50%{opacity:1;transform:scaleY(1)}}
+#thought-stream{flex:1;overflow-y:auto;padding:4px 14px}
+.thought-line{
+  font-family:var(--mono);font-size:10px;line-height:1.7;
+  color:var(--txt2);
+  animation:fade-in-thought 0.3s ease forwards;
+  opacity:0;
+}
+.thought-line .ts{color:var(--txt3);margin-right:6px}
+.thought-line .msg{color:var(--txt2)}
+.thought-line.active .msg{color:var(--g)}
+@keyframes fade-in-thought{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── RIGHT PANEL ─── */
+#right{
+  grid-column:3/4;grid-row:2/3;
+  border-left:1px solid var(--border);
+  background:var(--bg1);
+  overflow-y:auto;
+  display:flex;flex-direction:column;
+}
+.rp-section{border-bottom:1px solid var(--border);padding:12px 14px}
+.rp-header{
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;
+}
+.rp-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--txt3)}
+.rp-badge{font-size:9px;font-weight:600;padding:2px 7px;border-radius:99px;letter-spacing:0.04em;text-transform:uppercase}
+.rp-badge.low{color:var(--g);background:var(--g2);border:1px solid rgba(0,255,136,0.2)}
+.rp-badge.medium{color:var(--y);background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.2)}
+.rp-badge.high{color:var(--r);background:var(--r2);border:1px solid rgba(239,68,68,0.2)}
+
+/* Command preview */
+.cmd-preview-list{display:flex;flex-direction:column;gap:4px}
+.cp-item{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 8px;border-radius:6px;
+  font-family:var(--mono);font-size:10px;
+  border:1px solid var(--border);background:var(--bg2);
+  transition:border-color var(--t);
+}
+.cp-item.safe{border-left:2px solid var(--g)}
+.cp-item.warn{border-left:2px solid var(--y)}
+.cp-item.blocked{border-left:2px solid var(--r)}
+.cp-indicator{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.cp-indicator.safe{background:var(--g)}
+.cp-indicator.warn{background:var(--y)}
+.cp-indicator.blocked{background:var(--r)}
+.cp-cmd{flex:1;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-label{font-size:9px;color:var(--txt3);flex-shrink:0}
+
+/* Safety analysis */
+.safety-reason{
+  font-size:11px;color:var(--txt2);line-height:1.6;
+  padding:8px 10px;border-radius:6px;background:var(--bg2);
+  border:1px solid var(--border);margin-bottom:8px;
+}
+.safety-check{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:11px}
+.sc-icon{font-size:12px;flex-shrink:0}
+.sc-text{color:var(--txt2)}
+.sc-ok{color:var(--g)}
+.sc-block{color:var(--r)}
+
+/* Timeline */
+.tl-track{position:relative;padding-left:20px}
+.tl-track::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--border2)}
+.tl-item{
+  position:relative;display:flex;align-items:flex-start;gap:10px;
+  padding:5px 0;
+}
+.tl-dot{
+  width:14px;height:14px;border-radius:50%;
+  border:1.5px solid var(--border2);background:var(--bg2);
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:1px;margin-left:-20px;
+  font-size:8px;transition:all 0.4s ease;
+  color:var(--txt3);
+}
+.tl-dot.done{background:var(--g);border-color:var(--g);color:#050810;box-shadow:0 0 8px rgba(0,255,136,0.4)}
+.tl-dot.active{background:var(--b2);border-color:var(--b);color:var(--b);animation:tl-active 1s ease-in-out infinite}
+@keyframes tl-active{0%,100%{box-shadow:0 0 0 0 rgba(88,166,255,0.4)}50%{box-shadow:0 0 0 4px rgba(88,166,255,0)}}
+.tl-content{flex:1}
+.tl-stage{font-size:11px;font-weight:500;color:var(--txt)}
+.tl-stage.active{color:var(--b)}
+.tl-stage.done{color:var(--p)}
+.tl-time{font-size:9px;color:var(--txt3);font-family:var(--mono)}
+
+/* Metrics */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.metric-box{
+  padding:9px 10px;border-radius:8px;
+  background:var(--bg2);border:1px solid var(--border);
+  text-align:center;
+}
+.metric-val{font-size:20px;font-weight:700;color:var(--g);font-variant-numeric:tabular-nums;line-height:1.2}
+.metric-lbl{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+
+/* Generated plan */
+.plan-item{
+  display:flex;align-items:flex-start;gap:7px;
+  padding:4px 0;font-size:11px;color:var(--txt2);
+  border-bottom:1px solid var(--border);animation:fade-in-thought 0.3s ease forwards;opacity:0;
+}
+.plan-item:last-child{border-bottom:none}
+.plan-icon{flex-shrink:0;font-size:12px;margin-top:0px}
+.plan-text{color:var(--txt2)}
+.plan-text.detected{color:var(--g)}
+
+/* Backend health */
+.be-health-list{display:flex;flex-direction:column;gap:4px}
+.beh-row{
+  display:flex;align-items:center;gap:8px;
+  padding:6px 8px;border-radius:6px;
+  background:var(--bg2);border:1px solid var(--border);
+  font-size:11px;
+}
+.beh-indicator{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.beh-indicator.ok{background:var(--g);box-shadow:0 0 5px var(--g);animation:beh-glow 2s ease-in-out infinite}
+.beh-indicator.warn{background:var(--y);box-shadow:0 0 5px var(--y);animation:beh-glow 1s ease-in-out infinite}
+.beh-indicator.err{background:var(--r)}
+.beh-indicator.conn{background:var(--b);animation:beh-glow 0.5s ease-in-out infinite}
+@keyframes beh-glow{0%,100%{opacity:1}50%{opacity:0.4}}
+.beh-name{flex:1;color:var(--txt);font-weight:500}
+.beh-status{font-size:9px;font-family:var(--mono);font-weight:600}
+.beh-status.ok{color:var(--g)}
+.beh-status.warn{color:var(--y)}
+.beh-status.err{color:var(--r)}
+.beh-status.conn{color:var(--b)}
+.beh-ping{font-size:9px;color:var(--txt3);font-family:var(--mono);margin-left:4px}
+
+/* Progress bar */
+.prog-wrap{height:2px;background:var(--border);border-radius:99px;overflow:hidden;margin-top:8px}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--g),var(--b));border-radius:99px;transition:width 0.4s ease;width:0}
+
+/* Toast */
+#toasts{position:fixed;bottom:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:6px;max-width:300px}
+.toast{
+  padding:10px 14px;border-radius:9px;
+  background:var(--surf2);border:1px solid var(--border2);
+  color:var(--txt);font-size:12px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.6);
+  animation:toast-in 0.25s ease;display:flex;align-items:center;gap:8px;
+}
+.toast.ok{border-left:3px solid var(--g)}
+.toast.err{border-left:3px solid var(--r)}
+.toast.info{border-left:3px solid var(--b)}
+@keyframes toast-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* Execution progress overlay on flow */
+.flow-progress-text{
+  position:absolute;bottom:8px;left:14px;
+  font-family:var(--mono);font-size:9px;color:var(--txt3);
+  display:flex;align-items:center;gap:8px;
+}
+.fp-pct{color:var(--g);font-weight:600}
+
+/* Responsive */
+@media(max-width:1100px){
+  #app{grid-template-columns:200px 1fr 260px}
+}
+</style>
+</head>
+<body>
+
+<div id="grid-overlay"></div>
+<canvas id="particles"></canvas>
+<div id="toasts"></div>
+
+<div id="app">
+
+  <!-- ── NAVBAR ── -->
+  <nav>
+    <div class="nav-left">
+      <div class="logo-box">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <rect x="1" y="3" width="4" height="2" rx="1" fill="white" opacity="0.9"/>
+          <rect x="1" y="7" width="7" height="2" rx="1" fill="white" opacity="0.7"/>
+          <rect x="7" y="3" width="6" height="2" rx="1" fill="white" opacity="0.5"/>
+          <rect x="1" y="11" width="3" height="2" rx="1" fill="white" opacity="0.4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-name">Terminal AutoPilot <span style="color:var(--g)">Pro</span></div>
+        <div class="logo-sub">AI Operating System · v2.0</div>
+      </div>
+      <div class="nav-sep"></div>
+      <div class="be-strip" id="be-strip">
+        <div class="be-item"><div class="be-dot ok pulse"></div>Backend API</div>
+        <div class="be-item"><div class="be-dot ok pulse"></div>AI Model</div>
+        <div class="be-item"><div class="be-dot ok"></div>Executor</div>
+        <div class="be-item"><div class="be-dot ok"></div>Safety Engine</div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="sys-badge"><div class="dot"></div><span id="sys-status-txt">All Systems Nominal</span></div>
+      <button class="icon-btn" id="theme-btn" title="Toggle theme">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+      <button class="icon-btn" id="export-btn" title="Export logs">
+        <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── SIDEBAR ── -->
+  <aside id="sidebar">
+    <!-- Command input -->
+    <div class="cmd-area">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">›</span>
+        <input type="text" id="task-input" placeholder="Describe your task…" autofocus autocomplete="off"/>
+      </div>
+      <button class="run-btn" id="run-btn">
+        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Run Agents
+      </button>
+      <button class="cancel-btn" id="cancel-btn">✕ Cancel Execution</button>
+      <div class="prog-wrap"><div class="prog-bar" id="prog-bar"></div></div>
+    </div>
+
+    <!-- Agents -->
+    <div class="side-section" style="padding-bottom:4px">
+      <div class="side-label">Active Agents</div>
+    </div>
+    <div class="agent-mini" id="agent-mini"></div>
+
+    <!-- History -->
+    <div class="side-section" style="padding-bottom:4px">
+      <div class="side-label">Recent Tasks</div>
+    </div>
+    <div style="padding:0 12px 14px" id="hist-list"></div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div id="main">
+
+    <!-- Flow visualization -->
+    <div id="flow-canvas">
+      <canvas id="flow-bg"></canvas>
+      <div class="flow-overlay" id="flow-overlay">
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-input">User Input</div>
+          <div class="flow-node-label">prompt</div>
+        </div>
+        <div class="flow-arrow" id="fa-0"></div>
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-planner">Planner</div>
+          <div class="flow-node-label">agent</div>
+        </div>
+        <div class="flow-arrow" id="fa-1"></div>
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-safety">Safety Validator</div>
+          <div class="flow-node-label">agent</div>
+        </div>
+        <div class="flow-arrow" id="fa-2"></div>
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-generator">Cmd Generator</div>
+          <div class="flow-node-label">agent</div>
+        </div>
+        <div class="flow-arrow" id="fa-3"></div>
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-executor">Executor</div>
+          <div class="flow-node-label">agent</div>
+        </div>
+        <div class="flow-arrow" id="fa-4"></div>
+        <div class="flow-node">
+          <div class="flow-node-box" id="fn-output">Terminal</div>
+          <div class="flow-node-label">output</div>
+        </div>
+      </div>
+      <div class="flow-progress-text">
+        <span id="flow-stage-label">Awaiting task…</span>
+        <span class="fp-pct" id="flow-pct"></span>
+      </div>
+    </div>
+
+    <!-- Terminal -->
+    <div id="terminal-wrap">
+      <div class="terminal-bar">
+        <div class="terminal-bar-left">
+          <div class="term-dots">
+            <div class="term-dot"></div>
+            <div class="term-dot"></div>
+            <div class="term-dot"></div>
+          </div>
+          <span class="terminal-title">autopilot@terminal — bash</span>
+        </div>
+        <div class="terminal-meta">
+          <span id="t-cmd-count">0 commands</span>
+          <span id="t-elapsed">elapsed: —</span>
+        </div>
+      </div>
+      <div id="terminal-body">
+        <div class="t-idle">AutoPilot terminal ready. Enter a task to begin.<span class="t-cursor"></span></div>
+      </div>
+    </div>
+
+    <!-- Thought stream -->
+    <div id="thought-bar">
+      <div class="thought-header">
+        <span>AI Reasoning Stream</span>
+        <div class="thought-pulse" id="thought-pulse" style="display:none">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div id="thought-stream">
+        <div class="thought-line" style="opacity:1"><span class="ts">[ready]</span><span class="msg">Agents initialized. Awaiting instruction…</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div id="right">
+
+    <!-- Command Preview -->
+    <div class="rp-section">
+      <div class="rp-header">
+        <span class="rp-title">Command Preview</span>
+        <span class="rp-badge low" id="risk-badge">Low Risk</span>
+      </div>
+      <div class="cmd-preview-list" id="cmd-preview">
+        <div style="font-size:11px;color:var(--txt3);font-style:italic">Commands will appear here before execution.</div>
+      </div>
+    </div>
+
+    <!-- Safety Analysis -->
+    <div class="rp-section">
+      <div class="rp-header"><span class="rp-title">Safety Analysis</span></div>
+      <div id="safety-panel">
+        <div style="font-size:11px;color:var(--txt3);font-style:italic">Safety validation pending…</div>
+      </div>
+    </div>
+
+    <!-- Generated Plan -->
+    <div class="rp-section">
+      <div class="rp-header"><span class="rp-title">Generated Plan</span></div>
+      <div id="plan-panel">
+        <div style="font-size:11px;color:var(--txt3);font-style:italic">Plan will generate after task analysis.</div>
+      </div>
+    </div>
+
+    <!-- Execution Timeline -->
+    <div class="rp-section">
+      <div class="rp-header"><span class="rp-title">Execution Timeline</span></div>
+      <div class="tl-track" id="timeline"></div>
+    </div>
+
+    <!-- System Metrics -->
+    <div class="rp-section">
+      <div class="rp-header"><span class="rp-title">System Metrics</span></div>
+      <div class="metrics-grid" id="metrics-grid"></div>
+    </div>
+
+    <!-- Backend Health -->
+    <div class="rp-section" style="border-bottom:none">
+      <div class="rp-header"><span class="rp-title">Backend Health</span></div>
+      <div class="be-health-list" id="be-health"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+
+// ── CONSTANTS ──────────────────────────────────────────────────────
+const AGENTS = [
+  { id:'planner',   icon:'🤖', name:'Planner Agent',    shortTask:'Analyzing task structure' },
+  { id:'validator', icon:'🛡️', name:'Safety Validator', shortTask:'Scanning for risks' },
+  { id:'generator', icon:'⚙️', name:'Cmd Generator',    shortTask:'Building command set' },
+  { id:'executor',  icon:'🚀', name:'Executor Agent',   shortTask:'Running commands' },
+];
+
+const STAGES = [
+  'Understand Request',
+  'Generate Plan',
+  'Safety Validation',
+  'Command Preview',
+  'Execute Commands',
+  'Verification',
+];
+
+const BACKEND_SERVICES = [
+  { id:'api',      name:'Backend API',      latency:12 },
+  { id:'ai',       name:'AI Model (GPT-4)', latency:180 },
+  { id:'exec',     name:'Command Executor', latency:8  },
+  { id:'safety',   name:'Safety Engine',    latency:22 },
+  { id:'db',       name:'Database',         latency:5  },
+];
+
+const FLOW_NODES = ['fn-input','fn-planner','fn-safety','fn-generator','fn-executor','fn-output'];
+const FLOW_ARROWS = ['fa-0','fa-1','fa-2','fa-3','fa-4'];
+
+// Task-specific data
+const TASK_PROFILES = {
+  flask: {
+    keywords:['flask','python','web','api','backend','django','fastapi'],
+    commands:[
+      {cmd:'mkdir flask_project && cd flask_project', risk:'safe'},
+      {cmd:'python -m venv venv', risk:'safe'},
+      {cmd:'source venv/bin/activate', risk:'safe'},
+      {cmd:'pip install flask flask-cors python-dotenv', risk:'safe'},
+      {cmd:'touch app.py requirements.txt .env', risk:'safe'},
+      {cmd:'docker build -t flask-app .', risk:'safe'},
+      {cmd:'docker run -p 5000:5000 flask-app', risk:'safe'},
+    ],
+    plan:[
+      {icon:'✓', text:'Flask Framework Detected', cls:'detected'},
+      {icon:'✓', text:'Virtual Environment Required', cls:''},
+      {icon:'✓', text:'Dependency Resolution Complete', cls:''},
+      {icon:'✓', text:'Docker Support Added', cls:''},
+      {icon:'✓', text:'Port 5000 Configured', cls:''},
+    ],
+    thoughts:[
+      'Analyzing request… Flask project detected.',
+      'Scanning for framework signature in prompt…',
+      'Resolved: Python 3.11 + Flask 3.0 stack.',
+      'Generating virtual environment setup commands…',
+      'Checking Docker availability in environment…',
+      'Dependency graph resolved. 4 packages required.',
+      'Performing safety scan on all 7 commands…',
+      'Safety validation passed. Risk level: Low.',
+      'Compiling execution strategy…',
+      'Ready to execute. Handing off to Executor Agent.',
+    ],
+    safety:{
+      level:'low',
+      reason:'Creating project directories, installing packages via pip, and building a Docker container. No destructive or privileged operations detected.',
+      checks:[
+        {ok:true, text:'No destructive commands (rm -rf, format, wipe)'},
+        {ok:true, text:'No privilege escalation (sudo, su, chmod 777)'},
+        {ok:true, text:'No network exfiltration detected'},
+        {ok:true, text:'All packages from PyPI verified'},
+        {ok:false, text:'1 blocked: docker system prune (side-effect risk)'},
+      ],
+    },
+  },
+  react: {
+    keywords:['react','vite','next','vue','frontend','ui','component','node'],
+    commands:[
+      {cmd:'npm create vite@latest my-app -- --template react', risk:'safe'},
+      {cmd:'cd my-app && npm install', risk:'safe'},
+      {cmd:'npm install axios react-router-dom @tanstack/react-query', risk:'safe'},
+      {cmd:'npm run dev', risk:'safe'},
+    ],
+    plan:[
+      {icon:'✓', text:'React + Vite Framework Detected', cls:'detected'},
+      {icon:'✓', text:'Node.js v18+ Environment Verified', cls:''},
+      {icon:'✓', text:'Vite Selected as Build Tool', cls:''},
+      {icon:'✓', text:'Package Dependencies Prepared', cls:''},
+      {icon:'✓', text:'Dev Server on Port 5173', cls:''},
+    ],
+    thoughts:[
+      'Analyzing request… React/Vite project detected.',
+      'Checking Node.js runtime availability…',
+      'Vite selected over CRA for superior DX.',
+      'Resolving package dependency tree…',
+      'Scanning for conflicting peer dependencies…',
+      'No conflicts detected across dependency graph.',
+      'Generating scaffolding commands…',
+      'Running safety validation on npm install…',
+      'All packages verified on npm registry.',
+      'Execution plan finalized. Ready to run.',
+    ],
+    safety:{
+      level:'low',
+      reason:'Standard Node.js scaffolding. All packages sourced from npm registry with no shell injection risk or system modifications.',
+      checks:[
+        {ok:true, text:'No destructive operations'},
+        {ok:true, text:'npm packages scanned for known CVEs'},
+        {ok:true, text:'No environment variable leakage'},
+        {ok:true, text:'No privileged access required'},
+        {ok:true, text:'All commands sandboxable'},
+      ],
+    },
+  },
+  risky: {
+    keywords:['delete','remove','rm','drop','wipe','format','destroy','clean','purge'],
+    commands:[
+      {cmd:'find / -name "*.log" -delete', risk:'warn'},
+      {cmd:'rm -rf /tmp/*', risk:'warn'},
+      {cmd:'rm -rf /', risk:'blocked'},
+      {cmd:'sudo shutdown now', risk:'blocked'},
+    ],
+    plan:[
+      {icon:'⚠', text:'Destructive Operations Detected', cls:''},
+      {icon:'✗', text:'2 Commands Blocked by Safety Engine', cls:''},
+      {icon:'⚠', text:'Root Filesystem Operations: High Risk', cls:''},
+      {icon:'✓', text:'Execution halted pending user review', cls:'detected'},
+    ],
+    thoughts:[
+      'Analyzing request… WARNING: Destructive intent detected.',
+      'Pattern matching: recursive delete operations found.',
+      'Escalating to Safety Validator…',
+      'Safety Engine flagged 2 high-risk commands.',
+      'Checking for alternatives to destructive ops…',
+      'rm -rf / flagged: BLOCKED — filesystem wipe.',
+      'sudo shutdown flagged: BLOCKED — system halt.',
+      'Risk level elevated to HIGH.',
+      'Partial execution possible for safe subset.',
+      'Awaiting user decision on blocked commands.',
+    ],
+    safety:{
+      level:'high',
+      reason:'Detected recursive delete and system shutdown commands. These operations are irreversible and have been blocked. Safe subset available for review.',
+      checks:[
+        {ok:false, text:'BLOCKED: rm -rf / — root filesystem wipe'},
+        {ok:false, text:'BLOCKED: sudo shutdown — system halt'},
+        {ok:true,  text:'Safe: find / -name "*.log" (review recommended)'},
+        {ok:true,  text:'Safe: rm -rf /tmp/* (temp cleanup only)'},
+        {ok:false, text:'2 commands require explicit user override'},
+      ],
+    },
+  },
+};
+
+function detectProfile(task) {
+  const t = task.toLowerCase();
+  for (const [key, profile] of Object.entries(TASK_PROFILES)) {
+    if (profile.keywords.some(k => t.includes(k))) return profile;
+  }
+  // generic
+  return {
+    commands:[
+      {cmd:`mkdir ${task.split(' ')[0].toLowerCase().replace(/[^a-z0-9]/g,'_')}_project`, risk:'safe'},
+      {cmd:'echo "Project initialized"', risk:'safe'},
+      {cmd:'ls -la', risk:'safe'},
+    ],
+    plan:[
+      {icon:'✓', text:'Task structure analyzed', cls:'detected'},
+      {icon:'✓', text:'Environment verified', cls:''},
+      {icon:'✓', text:'Execution plan generated', cls:''},
+    ],
+    thoughts:[
+      'Analyzing request…',
+      'No specific framework signature detected.',
+      'Generating generic execution plan…',
+      'Running safety scan…',
+      'Validation passed. Proceeding.',
+      'Building command set…',
+      'Commands ready for review.',
+      'Handing off to Executor.',
+    ],
+    safety:{
+      level:'low',
+      reason:'Generic operations with no detected destructive patterns.',
+      checks:[{ok:true,text:'No destructive operations detected'},{ok:true,text:'All commands verified safe'}],
+    },
+  };
+}
+
+// ── STATE ─────────────────────────────────────────────────────────
+const S = {
+  theme: 'dark',
+  running: false,
+  progress: 0,
+  stage: 0,
+  agentStates: { planner:'idle', validator:'idle', generator:'idle', executor:'idle' },
+  agentTasks: { planner:'Standby', validator:'Standby', generator:'Standby', executor:'Standby' },
+  logs: [],
+  history: [],
+  cmdHistory: [],
+  histIdx: -1,
+  startTime: null,
+  elapsed: 0,
+  profile: null,
+  tasksCompleted: 0,
+  cmdsExecuted: 0,
+  cmdsBlocked: 0,
+  successRate: 100,
+  execTimes: [],
+  agentRespTime: 0,
+  intervals: [],
+  rafIds: [],
+  thoughtIdx: 0,
+};
+
+// ── DOM REFS ──────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const taskInput = $('task-input');
+const runBtn = $('run-btn');
+const cancelBtn = $('cancel-btn');
+const progBar = $('prog-bar');
+const termBody = $('terminal-body');
+const thoughtStream = $('thought-stream');
+const thoughtPulse = $('thought-pulse');
+const agentMini = $('agent-mini');
+const histList = $('hist-list');
+const cmdPreview = $('cmd-preview');
+const riskBadge = $('risk-badge');
+const safetyPanel = $('safety-panel');
+const planPanel = $('plan-panel');
+const timeline = $('timeline');
+const metricsGrid = $('metrics-grid');
+const beHealth = $('be-health');
+const flowStageLbl = $('flow-stage-label');
+const flowPct = $('flow-pct');
+
+// ── PARTICLES ─────────────────────────────────────────────────────
+const pCanvas = $('particles');
+const pCtx = pCanvas.getContext('2d');
+let pts = [];
+function resizeP() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeP);
+resizeP();
+function initPts(n=70){
+  pts=[];
+  for(let i=0;i<n;i++) pts.push({x:Math.random()*pCanvas.width,y:Math.random()*pCanvas.height,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,r:1+Math.random()*1.5,a:.1+Math.random()*.25});
+}
+function drawPts(){
+  pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+  const col = '0,255,136';
+  for(const p of pts){
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0)p.x=pCanvas.width; if(p.x>pCanvas.width)p.x=0;
+    if(p.y<0)p.y=pCanvas.height; if(p.y>pCanvas.height)p.y=0;
+    pCtx.beginPath(); pCtx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    pCtx.fillStyle=`rgba(${col},${p.a})`; pCtx.fill();
+  }
+  requestAnimationFrame(drawPts);
+}
+initPts(); drawPts();
+
+// ── FLOW CANVAS ANIMATION ─────────────────────────────────────────
+const fCanvas = $('flow-bg');
+const fCtx = fCanvas.getContext('2d');
+let flowPhase = 0;
+function resizeFlow(){
+  fCanvas.width = fCanvas.offsetWidth;
+  fCanvas.height = fCanvas.offsetHeight;
+}
+window.addEventListener('resize', resizeFlow);
+setTimeout(resizeFlow, 50);
+
+function drawFlow(){
+  if(!fCanvas.width) { requestAnimationFrame(drawFlow); return; }
+  fCtx.clearRect(0,0,fCanvas.width,fCanvas.height);
+  flowPhase += 0.025;
+
+  // Draw animated connection lines between flow nodes
+  const nodes = FLOW_NODES.map(id => {
+    const el = $(id);
+    if(!el) return null;
+    const rect = el.getBoundingClientRect();
+    const canvRect = fCanvas.getBoundingClientRect();
+    return { x: rect.left+rect.width/2 - canvRect.left, y: rect.top+rect.height/2 - canvRect.top };
+  }).filter(Boolean);
+
+  if(nodes.length < 2) { requestAnimationFrame(drawFlow); return; }
+
+  for(let i=0;i<nodes.length-1;i++){
+    const a = nodes[i], b = nodes[i+1];
+    // base line
+    fCtx.beginPath();
+    fCtx.moveTo(a.x,a.y); fCtx.lineTo(b.x,b.y);
+    fCtx.strokeStyle = 'rgba(255,255,255,0.05)';
+    fCtx.lineWidth = 1;
+    fCtx.stroke();
+
+    // animated packet if active
+    if(S.running && S.stage-1 === i){
+      const t = (Math.sin(flowPhase*2)+1)/2;
+      const px = a.x + (b.x-a.x)*t;
+      const py = a.y + (b.y-a.y)*t;
+      fCtx.beginPath();
+      fCtx.arc(px,py,3.5,0,Math.PI*2);
+      fCtx.fillStyle = '#00FF88';
+      fCtx.shadowColor = '#00FF88';
+      fCtx.shadowBlur = 10;
+      fCtx.fill();
+      fCtx.shadowBlur = 0;
+    }
+  }
+  requestAnimationFrame(drawFlow);
+}
+drawFlow();
+
+// ── THEME ─────────────────────────────────────────────────────────
+function getSystemTheme(){ return window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'; }
+function setTheme(t){
+  S.theme=t;
+  document.documentElement.setAttribute('data-theme',t);
+  localStorage.setItem('tap-theme',t);
+}
+$('theme-btn').addEventListener('click',()=>setTheme(S.theme==='dark'?'light':'dark'));
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.textContent=msg;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateY(8px)';el.style.transition='all .25s ease';setTimeout(()=>el.remove(),280);},3200);
+}
+
+// ── BACKEND HEALTH RENDER ──────────────────────────────────────────
+function renderBackendHealth(){
+  beHealth.innerHTML = BACKEND_SERVICES.map(s=>{
+    const lat = s.latency + Math.floor(Math.random()*8);
+    return `<div class="beh-row">
+      <div class="beh-indicator ok"></div>
+      <span class="beh-name">${s.name}</span>
+      <span class="beh-status ok">Connected</span>
+      <span class="beh-ping">${lat}ms</span>
+    </div>`;
+  }).join('');
+}
+renderBackendHealth();
+// Refresh latencies every 3s
+const beInterval = setInterval(renderBackendHealth, 3000);
+
+// ── METRICS RENDER ─────────────────────────────────────────────────
+function renderMetrics(){
+  const avg = S.execTimes.length ? (S.execTimes.reduce((a,b)=>a+b,0)/S.execTimes.length).toFixed(1) : '—';
+  const art = S.agentRespTime ? S.agentRespTime+'ms' : '—';
+  metricsGrid.innerHTML = [
+    {val:S.tasksCompleted, lbl:'Tasks Completed'},
+    {val:S.cmdsExecuted,   lbl:'Commands Executed'},
+    {val:S.cmdsBlocked,    lbl:'Commands Blocked'},
+    {val:S.successRate+'%',lbl:'Success Rate'},
+    {val:avg+'s',          lbl:'Avg Exec Time'},
+    {val:art,              lbl:'Agent Resp Time'},
+  ].map(m=>`<div class="metric-box"><div class="metric-val">${m.val}</div><div class="metric-lbl">${m.lbl}</div></div>`).join('');
+}
+renderMetrics();
+
+// ── TIMELINE RENDER ────────────────────────────────────────────────
+function renderTimeline(){
+  timeline.innerHTML = STAGES.map((s,i)=>{
+    let dotCls = '', lblCls = '', icon='';
+    if(i < S.stage){ dotCls='done'; lblCls='done'; icon='✓'; }
+    else if(i===S.stage && S.running){ dotCls='active'; lblCls='active'; icon=''; }
+    else { icon=''; }
+    const t = S.running && i<S.stage ? `${(Math.random()*1.5+0.2).toFixed(1)}s` : '';
+    return `<div class="tl-item">
+      <div class="tl-dot ${dotCls}">${icon}</div>
+      <div class="tl-content">
+        <div class="tl-stage ${lblCls}">${s}</div>
+        ${t?`<div class="tl-time">${t}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+renderTimeline();
+
+// ── AGENT MINI RENDER ──────────────────────────────────────────────
+function renderAgents(){
+  agentMini.innerHTML = AGENTS.map(a=>{
+    const st = S.agentStates[a.id]||'idle';
+    const task = S.agentTasks[a.id]||'Standby';
+    const isActive = st==='working'||st==='thinking';
+    return `<div class="am-row ${isActive?'active-agent':''}">
+      <span class="am-icon">${a.icon}</span>
+      <div class="am-info">
+        <div class="am-name">${a.name}</div>
+        <div class="am-task">${task}</div>
+      </div>
+      <span class="am-state ${st}">${st}</span>
+    </div>`;
+  }).join('');
+}
+renderAgents();
+
+// ── FLOW NODE STATES ───────────────────────────────────────────────
+function setFlowStage(stageIdx){
+  FLOW_NODES.forEach((id,i)=>{
+    const el = $(id);
+    if(!el) return;
+    el.classList.remove('active','done','waiting');
+    if(i < stageIdx) el.classList.add('done');
+    else if(i===stageIdx) el.classList.add('active');
+  });
+  FLOW_ARROWS.forEach((id,i)=>{
+    const el = $(id);
+    if(!el) return;
+    el.classList.toggle('active', i < stageIdx);
+  });
+}
+
+// ── THOUGHT STREAM ─────────────────────────────────────────────────
+function addThought(msg, isActive=false){
+  const now = new Date();
+  const ts = now.toTimeString().slice(0,8);
+  const div = document.createElement('div');
+  div.className = 'thought-line'+(isActive?' active':'');
+  div.innerHTML = `<span class="ts">[${ts}]</span><span class="msg"> ${msg}</span>`;
+  thoughtStream.appendChild(div);
+  thoughtStream.scrollTop = thoughtStream.scrollHeight;
+  // keep max 20
+  while(thoughtStream.children.length > 20) thoughtStream.removeChild(thoughtStream.firstChild);
+}
+
+// ── TERMINAL OUTPUT ────────────────────────────────────────────────
+function addTerminalLine(cmd, status='running', duration=null){
+  const now = new Date().toTimeString().slice(0,8);
+  const div = document.createElement('div');
+  div.className = `t-block ${status}`;
+  const exitCode = status==='success'?'exit 0':'exit 1';
+  div.innerHTML = `
+    <div class="t-time">[${now}]</div>
+    <div class="t-cmd">${escapeHtml(cmd)}</div>
+    ${duration!==null?`<div class="t-status ${status}">${status==='success'?'✓ Success':status==='running'?'⏳ Running':'✗ Error'}</div>`:''}
+    ${duration!==null?`<div class="t-dur">Duration: ${duration}s · ${exitCode}</div>`:''}
+  `;
+  termBody.innerHTML = '';
+  S.logs.push({time:now,cmd,status,duration});
+  S.logs.forEach(l=>{
+    const d=document.createElement('div');
+    d.className=`t-block ${l.status}`;
+    d.innerHTML=`<div class="t-time">[${l.time}]</div><div class="t-cmd">${escapeHtml(l.cmd)}</div>${l.duration!==null?`<div class="t-status ${l.status}">${l.status==='success'?'✓ Success':l.status==='running'?'⏳ Running':'✗ Error'}</div><div class="t-dur">Duration: ${l.duration}s</div>`:''}`
+    termBody.appendChild(d);
+  });
+  const cur=document.createElement('span');cur.className='t-cursor';termBody.appendChild(cur);
+  termBody.scrollTop=termBody.scrollHeight;
+  $('t-cmd-count').textContent=`${S.logs.length} commands`;
+}
+
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── HISTORY ───────────────────────────────────────────────────────
+function saveHistory(){
+  try{ localStorage.setItem('tap-history', JSON.stringify(S.history.slice(-20))); }catch(_){}
+}
+function loadHistory(){
+  try{ const h=JSON.parse(localStorage.getItem('tap-history')||'[]'); S.history=Array.isArray(h)?h:[]; }catch(_){}
+}
+function renderHistory(){
+  histList.innerHTML = S.history.slice(-8).reverse().map(h=>
+    `<div class="hist-item" data-task="${escapeHtml(h)}"><div class="hist-dot"></div><span>${escapeHtml(h)}</span></div>`
+  ).join('');
+  histList.querySelectorAll('.hist-item').forEach(el=>{
+    el.addEventListener('click',()=>{ taskInput.value=el.dataset.task; taskInput.focus(); });
+  });
+}
+
+// ── COMMAND PREVIEW RENDER ─────────────────────────────────────────
+function renderCmdPreview(cmds, level){
+  riskBadge.className = `rp-badge ${level}`;
+  riskBadge.textContent = level==='low'?'Low Risk':level==='medium'?'Medium Risk':'High Risk';
+  cmdPreview.innerHTML = cmds.map(c=>`
+    <div class="cp-item ${c.risk}">
+      <div class="cp-indicator ${c.risk}"></div>
+      <span class="cp-cmd">${escapeHtml(c.cmd)}</span>
+      <span class="cp-label">${c.risk==='safe'?'safe':c.risk==='warn'?'review':'blocked'}</span>
+    </div>
+  `).join('');
+}
+
+// ── SAFETY PANEL RENDER ────────────────────────────────────────────
+function renderSafety(safety){
+  const lvl = safety.level;
+  safetyPanel.innerHTML = `
+    <div class="safety-reason">${safety.reason}</div>
+    ${safety.checks.map(c=>`
+      <div class="safety-check">
+        <span class="sc-icon">${c.ok?'✓':'✗'}</span>
+        <span class="sc-text ${c.ok?'sc-ok':'sc-block'}">${c.text}</span>
+      </div>
+    `).join('')}
+  `;
+}
+
+// ── PLAN RENDER ───────────────────────────────────────────────────
+function renderPlan(items, delay=0){
+  planPanel.innerHTML='';
+  items.forEach((item,i)=>{
+    setTimeout(()=>{
+      const div=document.createElement('div');
+      div.className=`plan-item`;
+      div.style.animationDelay=`${i*0.08}s`;
+      div.innerHTML=`<span class="plan-icon">${item.icon}</span><span class="plan-text ${item.cls}">${item.text}</span>`;
+      planPanel.appendChild(div);
+    }, delay+i*120);
+  });
+}
+
+// ── MAIN EXECUTION LOOP ────────────────────────────────────────────
+function clearIntervals(){
+  S.intervals.forEach(clearInterval);
+  S.intervals=[];
+}
+
+async function executeTask(){
+  const raw = taskInput.value.trim();
+  if(!raw || S.running) return;
+
+  S.running = true;
+  S.progress = 0;
+  S.stage = 0;
+  S.logs = [];
+  S.thoughtIdx = 0;
+  S.startTime = Date.now();
+  S.agentRespTime = Math.floor(Math.random()*80)+60;
+
+  const profile = detectProfile(raw);
+  S.profile = profile;
+
+  // UI setup
+  runBtn.disabled = true;
+  runBtn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M10 15l5-3-5-3v6z"/></svg> Running…';
+  cancelBtn.style.display = 'block';
+  taskInput.disabled = true;
+  thoughtPulse.style.display = 'flex';
+  termBody.innerHTML = '';
+
+  // History
+  if(!S.history.includes(raw)) S.history.push(raw);
+  S.cmdHistory.unshift(raw);
+  S.histIdx = -1;
+  saveHistory();
+  renderHistory();
+
+  // Add to command history
+  const now = new Date().toTimeString().slice(0,8);
+  addThought(`Task received: "${raw}"`, true);
+
+  // Render command preview immediately
+  renderCmdPreview(profile.commands, profile.safety.level);
+
+  // Progress ticker
+  let progressRaf;
+  function tickProgress(){
+    if(!S.running) return;
+    S.elapsed = ((Date.now()-S.startTime)/1000).toFixed(1);
+    $('t-elapsed').textContent = `elapsed: ${S.elapsed}s`;
+    flowPct.textContent = `${Math.floor(S.progress)}%`;
+    progBar.style.width = S.progress+'%';
+    progressRaf = requestAnimationFrame(tickProgress);
+  }
+  progressRaf = requestAnimationFrame(tickProgress);
+
+  // Stage execution pipeline
+  const totalTime = 8000 + profile.commands.length * 800;
+  const stageGap = totalTime / STAGES.length;
+
+  // Stage 0: Understand
+  await runStage(0, 'Analyzing your request…', ()=>{
+    setFlowStage(1);
+    setAgent('planner','thinking','Parsing task intent');
+    addThought(profile.thoughts[0]||'Parsing task structure…', true);
+    addThought(profile.thoughts[1]||'Identifying frameworks…');
+  });
+
+  // Stage 1: Plan
+  await runStage(1, 'Generating execution plan…', ()=>{
+    setFlowStage(2);
+    setAgent('planner','working','Building execution plan');
+    setAgent('validator','thinking','Queued for validation');
+    addThought(profile.thoughts[2]||'Generating plan…', true);
+    addThought(profile.thoughts[3]||'Resolving dependencies…');
+    renderPlan(profile.plan, 200);
+  });
+
+  // Stage 2: Safety
+  await runStage(2, 'Running safety validation…', ()=>{
+    setFlowStage(2);
+    setAgent('planner','completed','Plan finalized');
+    setAgent('validator','working','Scanning all commands');
+    addThought(profile.thoughts[4]||'Running safety analysis…', true);
+    addThought(profile.thoughts[5]||'Checking for destructive patterns…');
+    renderSafety(profile.safety);
+    if(profile.safety.level==='high'){
+      S.cmdsBlocked += profile.commands.filter(c=>c.risk==='blocked').length;
+    }
+  });
+
+  // Stage 3: Command preview
+  await runStage(3, 'Commands ready for preview…', ()=>{
+    setFlowStage(3);
+    setAgent('validator','completed','Validation passed');
+    setAgent('generator','working','Generating final command set');
+    addThought(profile.thoughts[6]||'Commands validated.', true);
+    addThought(profile.thoughts[7]||'Compiling execution manifest…');
+  });
+
+  // Stage 4: Execute
+  setFlowStage(4);
+  setAgent('generator','completed','Command set ready');
+  setAgent('executor','working','Executing command pipeline');
+  addThought(profile.thoughts[8]||'Initiating execution sequence…', true);
+  S.stage = 4;
+  renderTimeline();
+  flowStageLbl.textContent = 'Executing commands…';
+
+  const safeCmds = profile.commands.filter(c=>c.risk!=='blocked');
+  for(let i=0;i<safeCmds.length;i++){
+    if(!S.running) break;
+    const cmd = safeCmds[i];
+    const dur = (0.2+Math.random()*2.5).toFixed(1);
+    addTerminalLine(cmd.cmd,'running',null);
+    S.progress = 65 + (i/safeCmds.length)*30;
+    await sleep(parseInt(dur*1000*0.6+400));
+    if(!S.running) break;
+    S.logs[S.logs.length-1].status='success';
+    S.logs[S.logs.length-1].duration=dur;
+    S.cmdsExecuted++;
+    renderTerminalFromLogs();
+    addThought(`✓ Completed: ${cmd.cmd.slice(0,40)}${cmd.cmd.length>40?'…':''}`);
+    S.execTimes.push(parseFloat(dur));
+    renderMetrics();
+  }
+
+  // Stage 5: Done
+  if(S.running){
+    await runStage(5, 'Verification complete.', ()=>{
+      setFlowStage(6);
+      setAgent('executor','completed','All commands executed');
+      addThought(profile.thoughts[9]||'Execution pipeline complete.', true);
+    });
+    S.progress = 100;
+    S.tasksCompleted++;
+    S.successRate = Math.min(100, Math.round(S.cmdsExecuted/(S.cmdsExecuted+S.cmdsBlocked||1)*100));
+    renderMetrics();
+    renderTimeline();
+    toast('Task completed successfully!','ok');
+  }
+
+  finishExecution();
+  clearIntervals();
+  cancelAnimationFrame(progressRaf);
+}
+
+function renderTerminalFromLogs(){
+  termBody.innerHTML='';
+  S.logs.forEach(l=>{
+    const d=document.createElement('div');
+    d.className=`t-block ${l.status}`;
+    d.innerHTML=`<div class="t-time">[${l.time}]</div><div class="t-cmd">${escapeHtml(l.cmd)}</div>${l.status!=='running'?`<div class="t-status ${l.status}">${l.status==='success'?'✓ Success':'✗ Error'}</div>`:''}<div class="t-dur">${l.duration?`Duration: ${l.duration}s`:'Running…'}</div>`;
+    termBody.appendChild(d);
+  });
+  const cur=document.createElement('span');cur.className='t-cursor';termBody.appendChild(cur);
+  termBody.scrollTop=termBody.scrollHeight;
+  $('t-cmd-count').textContent=`${S.logs.length} commands`;
+}
+
+function setAgent(id, state, task){
+  S.agentStates[id]=state;
+  S.agentTasks[id]=task;
+  renderAgents();
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+async function runStage(idx, label, fn){
+  if(!S.running) return;
+  S.stage = idx;
+  S.progress = (idx/STAGES.length)*65;
+  flowStageLbl.textContent = label;
+  renderTimeline();
+  fn();
+  await sleep(900+Math.random()*400);
+}
+
+function finishExecution(){
+  S.running = false;
+  runBtn.disabled = false;
+  runBtn.innerHTML = '<svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg> Run Agents';
+  cancelBtn.style.display = 'none';
+  taskInput.disabled = false;
+  taskInput.value = '';
+  thoughtPulse.style.display = 'none';
+  flowStageLbl.textContent = 'Pipeline complete';
+  setFlowStage(7);
+  progBar.style.width='100%';
+  setTimeout(()=>{progBar.style.width='0';S.progress=0;},1500);
+  // Reset agents after a moment
+  setTimeout(()=>{
+    AGENTS.forEach(a=>{ S.agentStates[a.id]='idle'; S.agentTasks[a.id]='Standby'; });
+    renderAgents();
+    FLOW_NODES.forEach(id=>{ const el=$(id); if(el){el.classList.remove('active','done','waiting');} });
+    FLOW_ARROWS.forEach(id=>{ const el=$(id); if(el){el.classList.remove('active');} });
+    flowStageLbl.textContent='Awaiting task…';
+    flowPct.textContent='';
+  }, 3000);
+}
+
+function cancelExecution(){
+  if(!S.running) return;
+  S.running=false;
+  finishExecution();
+  addThought('Execution cancelled by user.', false);
+  toast('Execution cancelled.','err');
+}
+
+// ── EVENT LISTENERS ────────────────────────────────────────────────
+runBtn.addEventListener('click', executeTask);
+cancelBtn.addEventListener('click', cancelExecution);
+$('export-btn').addEventListener('click', exportLogs);
+
+taskInput.addEventListener('keydown', e=>{
+  if(e.key==='Enter'&&!S.running){ e.preventDefault(); executeTask(); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); if(S.cmdHistory.length){ S.histIdx=Math.min(S.histIdx+1,S.cmdHistory.length-1); taskInput.value=S.cmdHistory[S.histIdx]; } }
+  if(e.key==='ArrowDown'){ e.preventDefault(); S.histIdx=Math.max(S.histIdx-1,-1); taskInput.value=S.histIdx>=0?S.cmdHistory[S.histIdx]:''; }
+});
+
+document.addEventListener('keydown', e=>{
+  if(e.ctrlKey&&e.key==='c'&&S.running){ e.preventDefault(); cancelExecution(); }
+  if(e.ctrlKey&&e.key==='l'){ e.preventDefault(); S.logs=[]; termBody.innerHTML='<div class="t-idle">Terminal cleared.<span class="t-cursor"></span></div>'; toast('Terminal cleared.','info'); }
+});
+
+function exportLogs(){
+  if(!S.logs.length){ toast('No logs to export.','err'); return; }
+  const lines=S.logs.map(l=>`[${l.time}] $ ${l.cmd}  →  ${l.status}${l.duration?`  (${l.duration}s)`:''}`);
+  const blob=new Blob(['Terminal AutoPilot Pro · Execution Log\n'+'─'.repeat(40)+'\n\n'+lines.join('\n')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`autopilot-log-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Logs exported.','ok');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+function init(){
+  const saved=localStorage.getItem('tap-theme')||getSystemTheme();
+  setTheme(saved);
+  loadHistory();
+  renderHistory();
+  renderTimeline();
+  renderMetrics();
+  renderAgents();
+  toast('AutoPilot Pro ready — all agents online.','info');
+  // Ambient backend latency refresh
+  window.matchMedia('(prefers-color-scheme:light)').addEventListener('change',e=>{ if(!localStorage.getItem('tap-theme')) setTheme(e.matches?'light':'dark'); });
+}
+
+init();
+
+})();
+</script>
+</body>
+</html>
